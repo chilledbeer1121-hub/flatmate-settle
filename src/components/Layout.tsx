@@ -12,8 +12,11 @@ import {
   Wallet,
   Menu,
   X,
+  TrendingUp,
+  Trophy,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SplitSpaceSelector } from "@/components/SplitSpaceSelector";
 
 interface LayoutProps {
   children: ReactNode;
@@ -64,6 +67,8 @@ const Layout = ({ children }: LayoutProps) => {
     { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { path: "/expenses", icon: Receipt, label: "Expenses" },
     { path: "/reports", icon: FileText, label: "Reports" },
+    { path: "/analytics", icon: TrendingUp, label: "Analytics" },
+    { path: "/leaderboard", icon: Trophy, label: "Leaderboard" },
   ];
 
   return (
@@ -76,9 +81,14 @@ const Layout = ({ children }: LayoutProps) => {
               <Wallet className="w-6 h-6 text-white" />
             </div>
             <span className="text-xl font-bold gradient-text hidden sm:inline">
-              FlatShare Expenses
+              ExpenseWaale
             </span>
           </Link>
+
+          {/* SplitSpace Selector */}
+          <div className="hidden md:flex items-center">
+            <SplitSpaceSelector />
+          </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-1">
@@ -144,6 +154,9 @@ const Layout = ({ children }: LayoutProps) => {
               className="md:hidden border-t border-border/50 bg-card/95 backdrop-blur-xl overflow-hidden"
             >
               <nav className="flex flex-col p-4 space-y-2">
+                <div className="mb-2 pb-2 border-b">
+                  <SplitSpaceSelector />
+                </div>
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
