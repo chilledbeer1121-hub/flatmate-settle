@@ -12,8 +12,12 @@ import {
   Wallet,
   Menu,
   X,
+  TrendingUp,
+  Trophy,
+  DollarSign,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SplitSpaceSelector } from "@/components/SplitSpaceSelector";
 
 interface LayoutProps {
   children: ReactNode;
@@ -28,18 +32,18 @@ const Layout = ({ children }: LayoutProps) => {
 
   useEffect(() => {
     // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-      }
-    );
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+    });
 
     // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
-      
+
       if (!session && location.pathname !== "/auth") {
         navigate("/auth");
       }
@@ -64,21 +68,29 @@ const Layout = ({ children }: LayoutProps) => {
     { path: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
     { path: "/expenses", icon: Receipt, label: "Expenses" },
     { path: "/reports", icon: FileText, label: "Reports" },
+    { path: "/analytics", icon: TrendingUp, label: "Analytics" },
+    { path: "/leaderboard", icon: Trophy, label: "Leaderboard" },
+    { path: "/my-cost", icon: DollarSign, label: "My Cost" },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-card/80 backdrop-blur-xl">
         <div className="container flex h-16 items-center justify-between px-4">
           <Link to="/dashboard" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary to-blue-500 rounded-xl flex items-center justify-center shadow-lg shadow-primary/30">
-              <Wallet className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 bg-gradient-to-br from-primary to-amber-500 rounded-xl flex items-center justify-center shadow-md shadow-primary/20">
+              <Wallet className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="text-xl font-bold gradient-text hidden sm:inline">
-              FlatShare Expenses
+            <span className="text-lg sm:text-xl font-bold gradient-text">
+              ExpenseWaale
             </span>
           </Link>
+
+          {/* SplitSpace Selector */}
+          <div className="hidden md:flex items-center">
+            <SplitSpaceSelector />
+          </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-1">
@@ -101,7 +113,11 @@ const Layout = ({ children }: LayoutProps) => {
                         layoutId="activeTab"
                         className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
                         initial={false}
-                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 500,
+                          damping: 30,
+                        }}
                       />
                     )}
                   </Button>
@@ -121,7 +137,7 @@ const Layout = ({ children }: LayoutProps) => {
                 <LogOut className="w-5 h-5" />
               </Button>
             )}
-            
+
             {/* Mobile Menu Button */}
             <Button
               variant="ghost"
@@ -129,7 +145,11 @@ const Layout = ({ children }: LayoutProps) => {
               className="md:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </Button>
           </div>
         </div>
@@ -144,6 +164,9 @@ const Layout = ({ children }: LayoutProps) => {
               className="md:hidden border-t border-border/50 bg-card/95 backdrop-blur-xl overflow-hidden"
             >
               <nav className="flex flex-col p-4 space-y-2">
+                <div className="mb-2 pb-2 border-b">
+                  <SplitSpaceSelector />
+                </div>
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -173,9 +196,7 @@ const Layout = ({ children }: LayoutProps) => {
       </header>
 
       {/* Main Content */}
-      <main className="container px-4 py-8">
-        {children}
-      </main>
+      <main className="container px-4 py-6 sm:py-8">{children}</main>
     </div>
   );
 };
